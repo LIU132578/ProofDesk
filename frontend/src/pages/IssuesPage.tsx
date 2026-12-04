@@ -15,6 +15,7 @@ import {
   formatTimestamp,
   severityLabel,
 } from "../components/DataStates";
+import { EvidenceSegmentedBar } from "../components/TelemetryVisuals";
 import type {
   ActionRecommendation,
   EvidenceListResponse,
@@ -412,6 +413,19 @@ export function IssuesPage({
                     </dd>
                   </div>
                 </dl>
+
+                <div className="evidence-item">
+                  <div className="evidence-top">
+                    <strong>四维证据覆盖率 (D1–D4 门禁进度)</strong>
+                    <span className="mono-num">
+                      {(detailData.issue.metrics.evidence_coverage * 100).toFixed(0)}%
+                    </span>
+                  </div>
+                  <EvidenceSegmentedBar
+                    coverage={detailData.issue.metrics.evidence_coverage}
+                    coveredTypes={visibleEvidences.map((ev) => ev.evidence_type)}
+                  />
+                </div>
 
                 {evidenceState && evidenceState.missing_dimensions.length > 0 && (
                   <div className="warn-banner">

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { listCustomers } from "../api/client";
 import { MetadataBar, StateFeedback, formatPct } from "../components/DataStates";
+import { MiniProgressMeter } from "../components/TelemetryVisuals";
 import type { CustomerListResponse, CustomerTier } from "../types/api";
 
 const ISSUE_OPTIONS = [
@@ -104,8 +105,10 @@ export function CustomersPage({ useMock }: { useMock: boolean }) {
       {!loading && !error && data && data.items.length > 0 && (
         <section className="card">
           <div className="section-head">
-            <h2>受影响客户分析 ({data.total})</h2>
-            <span className="muted-note">已按 incident_key 剔除同日重复报障工单</span>
+            <div>
+              <h2>受影响客户分析 ({data.total})</h2>
+              <span className="muted-note">已按 incident_key 剔除同日重复报障工单；分母为 0 显式标记 null</span>
+            </div>
           </div>
           <div className="table-wrap">
             <table className="data-table">
@@ -122,18 +125,31 @@ export function CustomersPage({ useMock }: { useMock: boolean }) {
                 </tr>
               </thead>
               <tbody>
-                {data.items.map((cust) => (
-                  <tr key={cust.id}>
-                    <td><code>{cust.customer_code}</code></td>
-                    <td>{cust.name}</td>
-                    <td><span className="pill">{cust.tier}</span></td>
-                    <td>{cust.region}</td>
-                    <td>{cust.active_device_count}</td>
-                    <td><strong>{cust.affected_devices}</strong></td>
-                    <td>{cust.deduplicated_ticket_count}</td>
-                    <td>{formatPct(cust.reconnect_rate)}</td>
-                  </tr>
-                ))}
+                {data.items.map((cust) => {
+                  const affectedPct = cust.affected_devices / Math.max(1, cust.active_device_count);
+                  return (
+                    <tr key={cust.id}>
+                      <td><code>{cust.customer_code}</code></td>
+                      <td className="cell-title">{cust.name}</td>
+                      <td>
+                        <span className={`pill ${cust.tier === "enterprise" ? "sev-high" : ""}`}>
+                          {cust.tier}
+                        </span>
+                      </td>
+                      <td>{cust.region}</td>
+                      <td className="mono-num">{cust.active_device_count}</td>
+                      <td className="mono-num" style={{ minWidth: "120px" }}>
+                        <strong>{cust.affected_devices}</strong>
+                        <MiniProgressMeter
+                          value={affectedPct}
+                          tone={affectedPct > 0.4 ? "err" : affectedPct > 0.15 ? "warn" : "accent"}
+                        />
+                      </td>
+                      <td className="mono-num">{cust.deduplicated_ticket_count}</td>
+                      <td className="mono-num">{formatPct(cust.reconnect_rate)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -93,11 +93,15 @@ export function App() {
         <div className="brand">
           <div className="brand-mark">PD</div>
           <div>
-            <div className="brand-title">ProofDesk</div>
-            <div className="brand-sub">硬件技术支持问题洞察台</div>
+            <div className="brand-title-row">
+              <div className="brand-title">ProofDesk</div>
+              <span className="brand-ver">v0.1</span>
+            </div>
+            <div className="brand-sub">硬件可观测性与证据洞察台</div>
           </div>
         </div>
 
+        <div className="nav-section-label">工作台模块</div>
         <nav className="nav-list">
           {PAGES.map((page) => (
             <button
@@ -147,7 +151,7 @@ export function App() {
           </label>
           <button
             type="button"
-            className="theme-btn"
+            className="theme-btn gov-btn"
             onClick={() => setGovernanceOpen(true)}
           >
             安全审计与成本监控

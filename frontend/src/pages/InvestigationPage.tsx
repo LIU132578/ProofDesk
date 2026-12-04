@@ -3,7 +3,24 @@ import { ApiClientError, runInvestigation } from "../api/client";
 import { formatTimestamp } from "../components/DataStates";
 import type { InvestigationRunResponse } from "../types/api";
 
-const ISSUE_OPTIONS = ["", "ISS-001", "ISS-002", "ISS-003", "ISS-004", "ISS-005", "ISS-006", "ISS-007", "ISS-008"];
+const ISSUE_OPTIONS = [
+  "",
+  "ISS-001",
+  "ISS-002",
+  "ISS-003",
+  "ISS-004",
+  "ISS-005",
+  "ISS-006",
+  "ISS-007",
+  "ISS-008",
+];
+
+const ALLOWLIST_TOOLS = [
+  "get_issue_impact",
+  "compare_release_risk",
+  "retrieve_issue_evidence",
+  "suggest_next_checks",
+];
 
 const PRESET_QUESTIONS: { label: string; issueId: string; question: string }[] = [
   {
@@ -86,12 +103,25 @@ export function InvestigationPage({ useMock }: { useMock: boolean }) {
 
   return (
     <div className="page-stack">
-      <section className="card stage-banner">
-        <div className="stage-tag">M5 受限调查 Agent（白名单 4 工具 · 最多 5 步 · 禁止自由 SQL）</div>
-        <p className="stage-note">
-          核心数字全部来自确定性工具，回答强制拆分 <strong>事实（Facts）</strong>、<strong>推断（Inference）</strong> 与{" "}
-          <strong>建议（Recommendation）</strong>。无证据或越权请求将自动拒答或拦截。
-        </p>
+      <section className="card">
+        <div className="guardrail-strip">
+          <div>
+            <div className="stage-tag">
+              M5 受限调查驾驶舱 · 白名单 4 工具 · 最多 5 步 · 禁止自由 SQL
+            </div>
+            <p className="stage-note">
+              核心数字全部来自确定性工具，输出强制拆分 <strong>Facts（带 source_ref 引用）</strong>、
+              <strong>Inference</strong> 与 <strong>Recommendation（仅草稿）</strong>。
+            </p>
+          </div>
+          <div className="tool-allowlist-chips" aria-label="允许的工具白名单">
+            {ALLOWLIST_TOOLS.map((tool) => (
+              <span key={tool} className="tool-chip">
+                ✓ {tool}
+              </span>
+            ))}
+          </div>
+        </div>
       </section>
 
       <section className="card">
@@ -100,7 +130,7 @@ export function InvestigationPage({ useMock }: { useMock: boolean }) {
             <button
               key={p.label}
               type="button"
-              className="refresh-btn"
+              className="preset-chip"
               onClick={() => {
                 setIssueId(p.issueId);
                 setQuestion(p.question);
@@ -138,7 +168,7 @@ export function InvestigationPage({ useMock }: { useMock: boolean }) {
         </form>
 
         {error && (
-          <div className="error-banner" role="alert">
+          <div className="error-banner" role="alert" style={{ marginTop: "10px" }}>
             {error}
           </div>
         )}
@@ -154,7 +184,7 @@ export function InvestigationPage({ useMock }: { useMock: boolean }) {
             </span>
             <span>
               <strong>步数：</strong>
-              {result.step_count} / 5
+              <span className="mono-num">{result.step_count} / 5</span>
             </span>
             <span>
               <strong>模型：</strong>
@@ -162,7 +192,9 @@ export function InvestigationPage({ useMock }: { useMock: boolean }) {
             </span>
             <span>
               <strong>耗时 / Tokens：</strong>
-              {result.latency_ms} ms / {result.total_tokens}
+              <span className="mono-num">
+                {result.latency_ms} ms / {result.total_tokens}
+              </span>
             </span>
             <span>
               <strong>指标版本：</strong>
@@ -171,7 +203,7 @@ export function InvestigationPage({ useMock }: { useMock: boolean }) {
           </div>
 
           <section className="grid-three">
-            <article className="card">
+            <article className="card trust-card-facts">
               <h2>1. 已证实事实 (Facts)</h2>
               {result.facts.length === 0 ? (
                 <p className="muted-note">当前无有效可引用事实（已拒答或被安全策略拦截）。</p>
@@ -180,7 +212,7 @@ export function InvestigationPage({ useMock }: { useMock: boolean }) {
                   {result.facts.map((f, idx) => (
                     <li key={idx}>
                       <div>{f.statement}</div>
-                      <div className="muted-note">
+                      <div className="muted-note" style={{ marginTop: "3px" }}>
                         引用：<code>{f.source_refs.join(", ")}</code>
                       </div>
                     </li>
@@ -189,7 +221,7 @@ export function InvestigationPage({ useMock }: { useMock: boolean }) {
               )}
             </article>
 
-            <article className="card">
+            <article className="card trust-card-inference">
               <h2>2. 推断 (Inference)</h2>
               <ul className="checklist">
                 {result.inference.map((item, idx) => (
@@ -198,7 +230,7 @@ export function InvestigationPage({ useMock }: { useMock: boolean }) {
               </ul>
             </article>
 
-            <article className="card">
+            <article className="card trust-card-recommendation">
               <h2>3. 安全建议 (Recommendation)</h2>
               <ul className="checklist">
                 {result.recommendation.map((item, idx) => (
@@ -210,7 +242,12 @@ export function InvestigationPage({ useMock }: { useMock: boolean }) {
 
           <section className="card" data-testid="agent-trace-panel">
             <div className="section-head">
-              <h2>Agent 调查轨迹 ({result.steps.length} / 5 步)</h2>
+              <div>
+                <h2>Agent 调查轨迹 ({result.steps.length} / 5 步)</h2>
+                <p className="muted-note">
+                  运行 ID：<code>{result.id}</code> · 创建时间：{formatTimestamp(result.created_at)}
+                </p>
+              </div>
               <button
                 type="button"
                 className="refresh-btn"
@@ -219,33 +256,40 @@ export function InvestigationPage({ useMock }: { useMock: boolean }) {
                 {traceExpanded ? "收起轨迹" : "展开轨迹"}
               </button>
             </div>
-            <p className="muted-note">
-              运行 ID：<code>{result.id}</code> · 创建时间：{formatTimestamp(result.created_at)}
-            </p>
 
             {traceExpanded && (
               <>
                 {result.steps.length === 0 ? (
                   <p className="muted-note">未触发工具调用（前置策略已直接拦截或终止）。</p>
                 ) : (
-                  <ul className="evidence-list">
-                    {result.steps.map((step) => (
-                      <li key={step.step_no} className="evidence-item">
-                        <div className="evidence-top">
-                          <strong>
-                            Step {step.step_no}: <code>{step.tool_name}</code>
-                          </strong>
-                          <span>
-                            <span className="pill">{step.status}</span>
-                            <span className="pill">{step.latency_ms} ms</span>
-                          </span>
-                        </div>
-                        <pre className="source-preview">
-                          输入: {JSON.stringify(step.tool_input_json)}
-                          {"\n"}输出: {JSON.stringify(step.tool_output_json, null, 2)}
-                        </pre>
-                      </li>
-                    ))}
+                  <ul className="trace-rail">
+                    {result.steps.map((step) => {
+                      const isBlockedOrErr = step.status !== "success";
+                      return (
+                        <li
+                          key={step.step_no}
+                          className={`trace-node ${isBlockedOrErr ? "step-blocked" : ""}`}
+                        >
+                          <div className="evidence-top">
+                            <strong>
+                              Step {step.step_no}: <code>{step.tool_name}</code>
+                            </strong>
+                            <span>
+                              <span
+                                className={`pill ${isBlockedOrErr ? "ev-insufficient" : "ev-sufficient"}`}
+                              >
+                                {step.status}
+                              </span>
+                              <span className="pill mono-num">{step.latency_ms} ms</span>
+                            </span>
+                          </div>
+                          <pre className="source-preview">
+                            输入: {JSON.stringify(step.tool_input_json)}
+                            {"\n"}输出: {JSON.stringify(step.tool_output_json, null, 2)}
+                          </pre>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </>

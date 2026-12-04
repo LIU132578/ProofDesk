@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { listReleases } from "../api/client";
 import { MetadataBar, StateFeedback, formatPct } from "../components/DataStates";
+import { MiniProgressMeter } from "../components/TelemetryVisuals";
 import type { ReleaseListResponse } from "../types/api";
 
 const ISSUE_OPTIONS = [
@@ -66,6 +67,11 @@ export function ReleasesPage({ useMock }: { useMock: boolean }) {
   const fw240 = data?.items.find((r) => r.version === "fw-2.4.0");
   const fw231 = data?.items.find((r) => r.version === "fw-2.3.1");
 
+  const deltaIssueRate =
+    fw240 && fw231 && fw240.firmware_issue_rate !== null && fw231.firmware_issue_rate !== null
+      ? fw240.firmware_issue_rate - fw231.firmware_issue_rate
+      : null;
+
   return (
     <div className="page-stack">
       <MetadataBar meta={data} useMock={useMock} />
@@ -102,18 +108,37 @@ export function ReleasesPage({ useMock }: { useMock: boolean }) {
       {!loading && !error && data && data.items.length > 0 && (
         <>
           {fw240 && fw231 && (
-            <section className="grid-two">
-              <article className="card">
-                <h2>风险版本：{fw240.version}</h2>
+            <section className="delta-compare-card">
+              <article className="card kpi-card kpi-err">
+                <div className="section-head" style={{ marginBottom: "4px" }}>
+                  <h2 style={{ margin: 0 }}>风险版本：{fw240.version}</h2>
+                  <span className="pill rel-degraded">{fw240.status}</span>
+                </div>
                 <div className="kpi-value">{formatPct(fw240.firmware_issue_rate)}</div>
+                <MiniProgressMeter value={fw240.firmware_issue_rate} tone="err" />
                 <p className="muted-note">
                   受影响 {fw240.affected_devices} / 部署 {fw240.deployed_device_count} 台 · 重连成功率{" "}
                   {formatPct(fw240.reconnect_rate)}
                 </p>
               </article>
-              <article className="card">
-                <h2>稳定基线：{fw231.version}</h2>
+
+              <div className="delta-badge-center">
+                <div>回归差值 Δ</div>
+                <div style={{ fontSize: "16px", marginTop: "2px" }}>
+                  {deltaIssueRate !== null ? `+${(deltaIssueRate * 100).toFixed(1)} pp` : "-"}
+                </div>
+                <div style={{ fontSize: "10.5px", fontWeight: 500, marginTop: "2px" }}>
+                  版本升级故障率跃升
+                </div>
+              </div>
+
+              <article className="card kpi-card kpi-ok">
+                <div className="section-head" style={{ marginBottom: "4px" }}>
+                  <h2 style={{ margin: 0 }}>稳定基线：{fw231.version}</h2>
+                  <span className="pill rel-stable">{fw231.status}</span>
+                </div>
                 <div className="kpi-value">{formatPct(fw231.firmware_issue_rate)}</div>
+                <MiniProgressMeter value={fw231.firmware_issue_rate} tone="ok" />
                 <p className="muted-note">
                   受影响 {fw231.affected_devices} / 部署 {fw231.deployed_device_count} 台 · 重连成功率{" "}
                   {formatPct(fw231.reconnect_rate)}
@@ -124,8 +149,10 @@ export function ReleasesPage({ useMock }: { useMock: boolean }) {
 
           <section className="card">
             <div className="section-head">
-              <h2>固件版本风险追踪 ({data.total})</h2>
-              <span className="muted-note">部署设备数 &lt; 10 台自动标示小样本警示</span>
+              <div>
+                <h2>固件版本风险追踪 ({data.total})</h2>
+                <span className="muted-note">部署设备数 &lt; 10 台自动标示小样本警示</span>
+              </div>
             </div>
             <div className="table-wrap">
               <table className="data-table">
@@ -152,11 +179,23 @@ export function ReleasesPage({ useMock }: { useMock: boolean }) {
                       </td>
                       <td>{rel.hardware_model_code}</td>
                       <td><span className={`pill rel-${rel.status}`}>{rel.status}</span></td>
-                      <td>{rel.release_date}</td>
-                      <td>{rel.deployed_device_count}</td>
-                      <td>{rel.affected_devices}</td>
-                      <td>{formatPct(rel.firmware_issue_rate)}</td>
-                      <td>{formatPct(rel.reconnect_rate)}</td>
+                      <td className="mono-num">{rel.release_date}</td>
+                      <td className="mono-num">{rel.deployed_device_count}</td>
+                      <td className="mono-num">{rel.affected_devices}</td>
+                      <td className="mono-num" style={{ minWidth: "130px" }}>
+                        <div>{formatPct(rel.firmware_issue_rate)}</div>
+                        <MiniProgressMeter
+                          value={rel.firmware_issue_rate}
+                          tone={
+                            (rel.firmware_issue_rate ?? 0) > 0.3
+                              ? "err"
+                              : (rel.firmware_issue_rate ?? 0) > 0.1
+                                ? "warn"
+                                : "ok"
+                          }
+                        />
+                      </td>
+                      <td className="mono-num">{formatPct(rel.reconnect_rate)}</td>
                     </tr>
                   ))}
                 </tbody>

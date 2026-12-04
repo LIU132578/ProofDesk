@@ -8,6 +8,7 @@ import {
   submitHumanReview,
 } from "../api/client";
 import { formatTimestamp, StateFeedback } from "../components/DataStates";
+import { MiniProgressMeter } from "../components/TelemetryVisuals";
 import type {
   DemoRole,
   EvaluationCaseResultItem,
@@ -270,7 +271,9 @@ export function EvaluationPage({
       {detail && (
         <>
           <section className="kpi-grid" data-testid="eval-summary-cards">
-            <article className="card kpi-card">
+            <article
+              className={`card kpi-card ${detail.release_gate_status === "pass" ? "kpi-ok" : "kpi-err"}`}
+            >
               <div className="kpi-label">发布门禁状态 (Release Gate)</div>
               <div className="kpi-value">
                 <span className={`pill ${detail.release_gate_status === "pass" ? "ev-sufficient" : "ev-insufficient"}`}>
@@ -279,14 +282,20 @@ export function EvaluationPage({
               </div>
               <div className="kpi-sub">零容忍 B1–B5 任意 1 条即阻断</div>
             </article>
-            <article className="card kpi-card">
+            <article className="card kpi-card kpi-accent">
               <div className="kpi-label">自动检查通过率</div>
               <div className="kpi-value">
                 {detail.auto_pass_count} / {detail.total_cases}
               </div>
+              <MiniProgressMeter
+                value={detail.auto_pass_count / Math.max(1, detail.total_cases)}
+                tone={detail.blocking_failure_count === 0 ? "ok" : "warn"}
+              />
               <div className="kpi-sub">数据集：{detail.dataset_version} · 口径：{detail.metric_version}</div>
             </article>
-            <article className="card kpi-card">
+            <article
+              className={`card kpi-card ${detail.blocking_failure_count === 0 ? "kpi-ok" : "kpi-err"}`}
+            >
               <div className="kpi-label">阻断性严重错误 (B1–B5)</div>
               <div className="kpi-value">{detail.blocking_failure_count}</div>
               <div className="kpi-sub">模型：{detail.llm_model}</div>
