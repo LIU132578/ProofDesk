@@ -341,6 +341,42 @@
   2. `ruff` 检出 M2–M6 遗留的 11 处未使用导入（`F401`）与 1 处单字母变量名 `l`（`E741`）。
 - **根因层次**：路由依赖透传层 & 静态代码规范层
 - **修复方式**：在 `/api/v1/system/usage-summary` 透传 `request.app.state.settings`，并清理全部未使用导入与单字母循环变量。
-- **用户学习检查**：待完成
-- **用户确认**：待用户确认
+- **用户学习检查**：已完成（用户掌握后端环境变量密钥与 `VITE_*` 公开变量的安全区别，并理解前端能打开但后端未连接时需查浏览器 Network/CORS 与后端启动/`/health`；两个文件对应关系由助手补充确认）
+- **用户确认**：已确认（2026-12-04；代码已推送至 https://github.com/LIU132578/ProofDesk，用户明确不需要真实公网部署）
 - **下一里程碑**：M7b — 作品集与简历声明审计
+
+---
+
+## M7b — 作品集与简历声明审计
+
+- **状态**：待用户验收（演示录制脚本、Case Study 与量化声明逐条审计台账已完成并校验通过）
+- **日期**：2026-12-04
+- **本次目标**：交付 3–5 分钟端到端演示录制脚本、完整项目 Case Study，并对 README、Case Study 与拟写简历中的每一条量化声明执行逐条证据审计。
+- **完成内容**：
+  - 编写 `docs/demo-script.md`：提供 4 分 15 秒标准演示分镜脚本与口播词，覆盖 `#overview`/`#releases` 小样本警示、`#issues` HTTP `422` 拦截与高风险二次确认、`#investigation` 白名单轨迹与拒答、三角色权限隔离与审计抽屉、`#evaluation` B1–B5 门禁与双人分歧留痕；
+  - 编写 `docs/case-study.md`：系统整理 15 条公开工单实证对设计的影响、架构取舍、Mock `20/20 pass` 基线、TokenHub `deepseek-v4.1-flash-1017` 真实回归抓出的 3 项工程缺陷（`C20` 分类、`response_format` 冲突、`EVD-xxx -> source_ref`）与诚实局限；
+  - 编写 `docs/resume-claim-audit.md`：提供 AI PM / 技术解决方案 / 精简通用 3 套已过审简历草案，以及 8 项核心量化声明的 6 维逐条审计台账（证据文件 / 样本量 / 测量方法 / 是否模拟数据 / 审计结论）与简历禁区对照表；
+  - 同步更新 `README.md` 文档导航与 `specs/001-support-issue-insight/tasks.md` 进度。
+- **变更文件**：
+  - `docs/demo-script.md`
+  - `docs/case-study.md`
+  - `docs/resume-claim-audit.md`
+  - `README.md`
+  - `specs/001-support-issue-insight/tasks.md`
+  - `docs/progress-log.md`
+- **验证命令**：
+  - PowerShell 相对路径链接完整性检查（扫描 `README.md`、`docs/demo-script.md`、`docs/case-study.md`、`docs/resume-claim-audit.md` 全部 `./` 与 `../` 链接）
+  - 仓库敏感密钥扫描（`sk-` 模式匹配）
+- **验证结果**：
+  - 所有相对文档链接 100% 解析到仓内真实文件（`MissingLinks: 0`）；
+  - 全仓扫描无敏感密钥泄露（`SecretHits: 0`）。
+- **已知限制**：
+  - `docs/demo-script.md` 为录制脚本与口播词，实际屏幕录制视频文件需用户本人在本地运行 `init-demo.ps1` 后录制（或结合 M0b Plan B 第二支柱 5–6 人可用性测试后一并作为作品集附件）；
+  - 真实企业客户一手 FAE 访谈尚未开展，所有文档均严格保留该诚实说明，未做商业效果外推。
+- **发现问题**：
+  - 无代码或规范冲突问题；通过第 20 节逐条审计确认简历、README 与 Case Study 无一处无依据量化声明。
+- **根因层次**：作品集交付与真实性审计层
+- **修复方式**：全部声明均显式绑定仓内真实证据路径及“真实公开工单 / 确定性合成种子 / 自动化验证”属性标签。
+- **用户学习检查**：待完成（确认所有量化口径都能指回仓内对应文件）
+- **用户确认**：待用户确认收尾
+- **下一里程碑**：项目 v0 全里程碑收官（后续可选：按 `docs/demo-script.md` 录屏 + 5–6 人 Plan B 可用性测试）

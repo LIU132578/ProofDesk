@@ -147,8 +147,11 @@ npm run build
 | [openapi.yaml](./specs/001-support-issue-insight/openapi.yaml) | 19 个 REST API 端点的完整 OpenAPI 3.1 契约 |
 | [golden-set.json](./evals/golden-set.json) & [evaluation.md](./docs/evaluation.md) | 20 条黄金评测集、`B1–B5` 零容忍阻断条件与双人复核规程 |
 | [public-issue-analysis.md](./docs/research/public-issue-analysis.md) & [public-issues.csv](./docs/research/public-issues.csv) | 15 条真实公开硬件断连工单实证分析与 ProofDesk 设计反哺映射 |
+| [case-study.md](./docs/case-study.md) | 完整项目案例研究（背景、实证依据、架构决策、回归排障实录与局限） |
+| [demo-script.md](./docs/demo-script.md) | 3–5 分钟端到端演示录制分镜脚本与口播词 |
+| [resume-claim-audit.md](./docs/resume-claim-audit.md) | 简历表述草案（PM / 售前 / 通用版）及全部量化声明逐条证据审计台账 |
 | [deployment-guide.md](./docs/deployment-guide.md) | 一键初始化、Docker 生产编排、Render/Vercel 部署与日志分层排障 |
-| [progress-log.md](./docs/progress-log.md) | 从 M0a 到 M7a 每一里程碑的交付物、实测记录与已知限制留痕 |
+| [progress-log.md](./docs/progress-log.md) | 从 M0a 到 M7b 每一里程碑的交付物、实测记录与已知限制留痕 |
 
 ---
 

@@ -69,6 +69,6 @@
 - [x] 提供全栈生产容器编排、Render/Vercel 部署蓝图与一键初始化演示数据脚本（本地 PostgreSQL + Playwright E2E 实测通过）
 
 ## M7b：作品集与简历声明审计
-- [ ] 录制 3–5 分钟端到端演示视频
-- [ ] 撰写完整项目案例研究（含真实样本量与局限性）
-- [ ] 执行简历与 README 量化声明逐条审计
+- [x] 完成 3–5 分钟端到端演示录制脚本与口播指南（`docs/demo-script.md`，待用户按脚本实录视频）
+- [x] 撰写完整项目案例研究（`docs/case-study.md`，含真实样本量、TokenHub 回归排障实录与局限性）
+- [x] 完成简历草案与 README/案例研究量化声明逐条审计（`docs/resume-claim-audit.md`）
