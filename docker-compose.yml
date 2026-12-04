@@ -1,0 +1,23 @@
+name: proofdesk
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: proofdesk-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-proofdesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-proofdesk_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-proofdesk}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - proofdesk_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-proofdesk} -d ${POSTGRES_DB:-proofdesk}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  proofdesk_pgdata:

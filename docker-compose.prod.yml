@@ -1,0 +1,55 @@
+name: proofdesk-prod
+
+services:
+  postgres:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-proofdesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-proofdesk_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-proofdesk}
+    volumes:
+      - proofdesk_prod_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-proofdesk} -d ${POSTGRES_DB:-proofdesk}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-proofdesk}:${POSTGRES_PASSWORD:-proofdesk_dev_password}@postgres:5432/${POSTGRES_DB:-proofdesk}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      AUTO_INIT_DEMO: ${AUTO_INIT_DEMO:-true}
+      LLM_PROVIDER: ${LLM_PROVIDER:-tokenhub}
+      LLM_MODE: ${LLM_MODE:-mock}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://tokenhub.tencentmaas.com/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-v4.1-flash-1017}
+      RATE_LIMIT_ENABLED: "true"
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+        VITE_ENABLE_MOCK: "false"
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+
+volumes:
+  proofdesk_prod_pgdata:
